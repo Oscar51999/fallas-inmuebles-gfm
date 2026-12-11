@@ -227,7 +227,7 @@
   .gate-card .brand-logo { margin: 0 auto 20px; display: block; height: 46px; width: auto; }
   .gate-card h2 { font-family: 'Sora', sans-serif; font-size: 17px; margin: 0 0 6px; }
   .gate-card p { font-size: 13px; color: var(--ink-soft); margin: 0 0 18px; }
-  .gate-card input[type="password"] {
+  .gate-card input[type="password"], .gate-card input[type="text"] {
     width: 100%; font: inherit; font-size: 14px; color: var(--ink); background: var(--paper);
     border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; margin-bottom: 12px;
     text-align: center; letter-spacing: .04em;
@@ -246,7 +246,7 @@
     <h2>Panel de Fallas en Inmuebles</h2>
     <p>Acceso restringido. Ingresa tu usuario y contraseña.</p>
     <form id="gate-form">
-      <input type="text" id="gate-user" placeholder="Usuario (ej. OSCAR COTA)" autocomplete="username" required style="margin-bottom:10px;text-transform:uppercase">
+      <input type="text" id="gate-user" placeholder="Usuario (ej. OSCAR COTA)" autocomplete="username" required style="margin-bottom:10px;text-transform:uppercase;box-sizing:border-box">
       <input type="password" id="gate-password" placeholder="Contraseña" autocomplete="current-password" required>
       <button type="submit" class="primary" id="gate-btn">Entrar</button>
       <p class="gate-error" id="gate-error">Usuario o contraseña incorrectos.</p>
