@@ -445,9 +445,10 @@
         </div>
 
         <div class="field">
-          <label>Imagen de referencia <span class="opt">(opcional, máx. 3)</span></label>
+          <label>Foto de la falla <span class="opt">(obligatoria: mínimo 1, máx. 3)</span></label>
           <div class="img-slots" id="img-slots"></div>
-          <p class="hint">Una foto de la falla ayuda mucho a atenderla más rápido.</p>
+          <p class="hint">Toma al menos una foto clara de la falla; ayuda a atenderla más rápido.</p>
+          <p class="error-msg" id="img-required">Agrega al menos una foto de la falla para poder enviar el reporte.</p>
           <p class="error-msg" id="img-error">No se pudo cargar una de las imágenes. Intenta de nuevo.</p>
         </div>
       </fieldset>
@@ -494,6 +495,7 @@
   var imgSlots = document.getElementById('img-slots');
 
   function renderImgSlots() {
+    var ir = document.getElementById('img-required'); if (ir && images.length) ir.classList.remove('show');
     imgSlots.innerHTML = '';
     images.forEach(function (img, idx) {
       var slot = document.createElement('div');
@@ -650,6 +652,14 @@
       return;
     }
     errorMsg.classList.remove('show');
+
+    var imgRequired = document.getElementById('img-required');
+    if (!images.length) {
+      imgRequired.classList.add('show');
+      document.getElementById('img-slots').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+    imgRequired.classList.remove('show');
 
     var ticket = {
       id: makeTicketId(),
