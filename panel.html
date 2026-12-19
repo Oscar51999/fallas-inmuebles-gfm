@@ -410,6 +410,7 @@
       <div class="row2"><div class="field"><label>Inmueble</label><select name="inmueble" required><optgroup label="Oficinas"><option value="CAMPER BECK CISA">CAMPER BECK CISA</option><option value="CAMPER MONTAGE NAYARIT FIRME">CAMPER MONTAGE NAYARIT FIRME</option><option value="CAMPER OFICINA MONTAGE CISA">CAMPER OFICINA MONTAGE CISA</option><option value="CAMPERS OFICINAS GEF">CAMPERS OFICINAS GEF</option><option value="CASA CARLOS RAMOS MURILLO">CASA CARLOS RAMOS MURILLO</option><option value="CASA JOSE LUIS ROSAS POLANCO">CASA JOSE LUIS ROSAS POLANCO</option><option value="DEPARTAMENTO QUERETARO">DEPARTAMENTO QUERETARO</option><option value="DEPARTAMENTOS STA CRUZ LA RIBERA">DEPARTAMENTOS STA CRUZ LA RIBERA</option><option value="DPTOS STA CRUZ SUITES ABASOLO">DPTOS STA CRUZ SUITES ABASOLO</option><option value="HC-OFICINA MARQUEZ DEPARTAMENTO (C)">HC-OFICINA MARQUEZ DEPARTAMENTO (C)</option><option value="OFICINA #11 LOS AMORES CISA BUCERIAS">OFICINA #11 LOS AMORES CISA BUCERIAS</option><option value="OFICINA DURANGO">OFICINA DURANGO</option><option value="OFICINA FELIX">OFICINA FELIX</option><option value="OFICINA LA HERENCIA CENTENARIO">OFICINA LA HERENCIA CENTENARIO</option><option value="OFICINA MARQUEZ CISA (A)">OFICINA MARQUEZ CISA (A)</option><option value="OFICINA MARQUEZ FIRME (B)">OFICINA MARQUEZ FIRME (B)</option><option value="OFICINA STA CRUZ SUITES ABASOLO">OFICINA STA CRUZ SUITES ABASOLO</option><option value="TALLER CJR">TALLER CJR</option></optgroup><optgroup label="Campamentos"><option value="CF-CASA MARCO">CF-CASA MARCO</option><option value="FF - CAMPAMENTO DE OBREROS (RIBERA)">FF - CAMPAMENTO DE OBREROS (RIBERA)</option><option value="KF - CASA COZUMEL">KF - CASA COZUMEL</option><option value="LF - DEPARTAMENTO LA HERRADURA">LF - DEPARTAMENTO LA HERRADURA</option><option value="MC- COCOS CABO">MC- COCOS CABO</option><option value="NC - CIPRES 124">NC - CIPRES 124</option><option value="NF- CASA TIJUANA MANRIQUEZ">NF- CASA TIJUANA MANRIQUEZ</option><option value="OC- DEPA MARCO">OC- DEPA MARCO</option><option value="PC - LAUREL 237 NAYARIT">PC - LAUREL 237 NAYARIT</option><option value="QC- CASA TERRANOVA">QC- CASA TERRANOVA</option><option value="RC- CASA VERDE LIMON - LA RIBERA">RC- CASA VERDE LIMON - LA RIBERA</option><option value="SC - DEPA TULUM CISA">SC - DEPA TULUM CISA</option></optgroup><option value="Otro">Otro (escríbelo en la zona)</option></select></div><div class="field"><label>Zona o espacio</label><input type="text" name="zona" placeholder="Ej. baño planta alta" required></div></div>
       <div class="field"><label>Contacto</label><input type="text" name="contacto" placeholder="correo o teléfono" required></div>
       <div class="field"><label>Descripción</label><textarea name="descripcion" required></textarea></div>
+      <div class="field"><label>Foto de la falla (obligatoria: mínimo 1, máx. 3)</label><input type="file" id="nuevo-fotos" accept="image/*" multiple required style="width:100%;font:inherit;font-size:13px;padding:8px;border:1px dashed var(--border);border-radius:8px;background:var(--paper);box-sizing:border-box"></div>
       <div class="field">
         <label>Estado</label>
         <select name="estado">
@@ -1478,12 +1479,20 @@ function openDetail(t) {
       descripcion: fd.get('descripcion').trim()
     };
     var saveBtn = ticketForm.querySelector('button[type="submit"]');
+    var fotosInput = document.getElementById('nuevo-fotos');
+    var fotos = Array.prototype.slice.call((fotosInput && fotosInput.files) || []).filter(function (f) { return /^image\//.test(f.type); }).slice(0, 3);
+    if (!fotos.length) { alert('Agrega al menos una foto de la falla.'); return; }
     if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = 'Guardando…'; }
 
-    fetch(APPS_SCRIPT_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify(ticket)
+    Promise.all(fotos.map(function (f) {
+      return detailResizeImage(f, 1600, 0.72).then(function (dataUrl) { return { nombre: f.name, tipo: 'image/jpeg', datos: dataUrl }; });
+    })).then(function (imagenes) {
+      ticket.imagenes = imagenes;
+      return fetch(APPS_SCRIPT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(ticket)
+      });
     }).then(function (res) { return res.json(); })
       .then(function (data) {
         if (!data || !data.ok) throw new Error('bad response');
